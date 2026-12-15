@@ -1,0 +1,124 @@
+.banner {
+  height: clamp(325px, 33vw, 480px);
+  position: relative;
+  isolation: isolate;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  color: white;
+  margin-top: clamp(28px, 3.6vw, 54px);
+}
+.scenery,
+.banner:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.mirrored {
+  transform: scaleX(-1);
+}
+.banner:before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #1d120657, transparent 71%),
+    linear-gradient(0deg, #1e0e0acc, transparent 42%);
+}
+.banner h1 {
+  font-size: clamp(43px, 4.75vw, 70px);
+  line-height: 1.09;
+  letter-spacing: -0.03em;
+  margin-bottom: 42px;
+  text-shadow: 0 2px 12px #23170959;
+}
+.arrows,
+.arrows span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.arrows {
+  position: absolute;
+  right: 4.5%;
+  bottom: calc(54px + 6%);
+}
+.arrows span {
+  margin-right: 12px;
+  font: 400 21px var(--serif);
+  gap: 6px;
+}
+.arrows button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffedcd3d;
+  border: 1px solid #fff4e591;
+  backdrop-filter: blur(8px);
+}
+.arrows button:hover {
+  background: #ffedcd75;
+}
+@media (max-width: 760px) {
+  .banner {
+    height: clamp(270px, 60vw, 335px);
+    padding: 0 6%;
+    margin-top: 20px;
+    border-radius: 10px;
+  }
+  .scenery {
+    object-position: 58% center;
+  }
+  .banner:before {
+    background:
+      linear-gradient(90deg, #22140770, transparent), linear-gradient(0deg, #190904ba, transparent);
+  }
+  .banner h1 {
+    font-size: clamp(27px, 8.55vw, 47px);
+    margin-bottom: 70px;
+  }
+  .arrows {
+    left: 6%;
+    right: 6%;
+    bottom: 56px;
+    gap: 6px;
+  }
+  .arrows span {
+    margin-right: auto;
+    font-size: 16px;
+  }
+  .arrows button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.more:hover {
+  text-decoration: underline;
+}
+@media (max-width: 590px) {
+  .more {
+    margin-left: 0;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .more svg {
+    width: 17px;
+  }
+}

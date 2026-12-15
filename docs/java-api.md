@@ -2,7 +2,7 @@
 
 Цель — подключить React-интерфейс к Java-серверу без изменений в TSX. Реализуйте три HTTP-метода, хранение каталога и бронирований, изоляцию истории браузера и защиту от повторного списания мест.
 
-[OpenAPI](openapi.json) задаёт схему запросов и ответов. Типы `State`, `Tour`, `Booking` и `BookRequest` описаны в [types/api](../src/types/api/index.ts). За вызовы отвечает [клиент RTK Query](../src/store/API/index.ts). Поведение локального сервера описывают [тесты бронирования](../booking.test.js) и [тесты каталога](../catalog.test.js).
+[OpenAPI](openapi.json) задаёт схему запросов и ответов. Типы `State`, `Tour`, `Booking` и `BookRequest` описаны в [types.ts](../src/types.ts). За вызовы отвечает [клиент на fetch](../src/api.ts). Поведение локального сервера описывают [тесты бронирования](../booking.test.js) и [тесты каталога](../catalog.test.js).
 
 ## Подключение
 
@@ -17,7 +17,7 @@
 
 ### Сборка для Spring Boot
 
-После `npm ci` выполните `npm run build`. Скопируйте **содержимое `dist/`** в `src/main/resources/static/` перед сборкой JAR. Сохраните каталоги `assets/`, `images/`, `fonts/` и файлы корневого уровня. Откройте `http://localhost:8080/` и убедитесь, что браузер получает HTML по пути `/`, JavaScript и CSS из `/assets/`, фото из `/images/{image}.webp`. Для этого режима нужен только Java-сервер. Маршруты после `#` обрабатывает [App](../src/containers/App/index.tsx).
+После `npm ci` выполните `npm run build`. Скопируйте **содержимое `dist/`** в `src/main/resources/static/` перед сборкой JAR. Сохраните каталоги `assets/`, `images/`, `fonts/` и файлы корневого уровня. Откройте `http://localhost:8080/` и убедитесь, что браузер получает HTML по пути `/`, JavaScript и CSS из `/assets/`, фото из `/images/{image}.webp`. Для этого режима нужен только Java-сервер. Маршруты после `#` обрабатывает [App](../src/App.tsx).
 
 ### Экраны и запросы
 
@@ -25,9 +25,9 @@
 | --- | --- | --- |
 | Главная, ремёсла, туры, избранное, подборка | `GET /api/state` | `tours` с датами, интересами и остатками |
 | Карточка `#tour/{id}/{раздел}` | `GET /api/state` | Поиск по `id`, цена за человека и доступные даты |
-| Подтверждение формы в [Checkout](../src/containers/TourPage/components/Checkout/index.tsx) | `POST /api/book` | По `code` открывается `#booking/{code}`. Следующий GET уже содержит бронь |
+| Подтверждение формы в [Checkout](../src/components/Checkout.tsx) | `POST /api/book` | По `code` открывается `#booking/{code}`. Следующий GET уже содержит бронь |
 | Подтверждение и «Мои поездки» | `GET /api/state` | В `bookings` видны свои активные и отменённые брони |
-| Отмена в [CancelDialog](../src/components/CancelDialog/index.tsx) | `POST /api/cancel` | После `ok: true` следующий GET показывает новый статус и свободные места |
+| Отмена в [CancelDialog](../src/pages/Trips.tsx) | `POST /api/cancel` | После `ok: true` следующий GET показывает новый статус и свободные места |
 
 ### Данные
 

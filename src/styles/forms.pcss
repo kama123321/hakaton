@@ -1,0 +1,85 @@
+.field {
+  font-weight: 650;
+  font-size: 14px;
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.default input,
+.default select {
+  margin-top: 8px;
+  height: 53px;
+  padding: 0 12px;
+  font-weight: 550;
+  background: white;
+}
+.compact {
+  font-weight: 700;
+}
+.compact input {
+  padding: 14px;
+  margin: 6px 0 16px;
+}
+
+.chips {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.chips button,
+.chips label span {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chips button:hover,
+.chips label:hover span {
+  border-color: var(--accent);
+}
+.chips button[aria-pressed='true'],
+.chips input:checked + span {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.chips label {
+  position: relative;
+}
+.chips input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.chips input:focus-visible + span {
+  outline: 3px solid #bb662a;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .chips {
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .chips button,
+  .chips label span {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+}
+
+.outlined {
+  padding: clamp(20px, 2.1vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+}

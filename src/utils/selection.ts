@@ -1,4 +1,4 @@
-import type { Tour } from 'types/api';
+import type { Tour } from '../types';
 
 export interface Filters {
   region: string;
