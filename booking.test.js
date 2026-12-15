@@ -64,3 +64,28 @@ test('Два одновременных запроса на последние �
   assert.equal((await (await get()).json()).tours[0].dates[example(tour).day],0)
   assert.equal((await fetch(url+'/data/local.sqlite')).status,404)
 })
+
+test('Мастер-класс и тур используют общий API, но не делят места', async t=>{
+  const server=application(':memory:')
+  t.after(()=>server.close())
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
+  const url='http://127.0.0.1:'+server.address().port+'/api/'
+  const first=await fetch(url+'state')
+  const cookie=first.headers.get('set-cookie').split(';')[0]
+  const read=async()=> (await fetch(url+'state',{headers:{cookie}})).json()
+  const send=(path,input)=>fetch(url+path,{method:'POST',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify(input)})
+  const {tours}=await first.json()
+  const craft=tours.find(x=>x.id==='pottery')
+  const input=example(craft)
+  const {code}=await (await send('book',input)).json()
+  assert.match(code,/^KR-[0-9A-F]{10}$/)
+  assert.deepEqual(await (await send('book',input)).json(),{code})
+  const result=await read()
+  assert.equal(result.bookings.length,1)
+  assert.equal(result.bookings[0].total,3600)
+  assert.equal(result.tours.find(x=>x.id===craft.id).dates[input.day],6)
+  assert.deepEqual(result.tours.filter(x=>x.id!==craft.id),tours.filter(x=>x.id!==craft.id))
+  assert.deepEqual(await (await send('cancel',{code})).json(),{ok:true})
+  assert.equal((await send('cancel',{code})).status,409)
+  assert.deepEqual((await read()).tours,tours)
+})

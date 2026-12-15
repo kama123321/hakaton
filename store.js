@@ -17,6 +17,9 @@ function loadTours(baseDay) {
   const ids = new Set()
   for (const tour of tours) {
     if (ids.has(tour.id) || !/^[a-z0-9-]+$/.test(tour.id) ||
+        !['craft','tour'].includes(tour.kind) || !Number.isFinite(tour.hours) || tour.hours <= 0 ||
+        ![tour.includes,tour.interests].every(list => Array.isArray(list) && list.length &&
+          list.every(value => typeof value === 'string' && value.trim())) ||
         !Number.isSafeInteger(tour.price) || tour.price <= 0 ||
         !['title','region','summary','details','category','image','duration'].every(k => typeof tour[k] === 'string' && tour[k].trim()))
       throw Error('Проверьте данные маршрута ' + tour.id)

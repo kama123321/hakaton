@@ -1,7 +1,10 @@
+import { available, recommend, monthly } from './catalog.js'
+
 const main = document.querySelector('main')
 const nav = document.querySelector('nav')
 const dialog = document.querySelector('dialog')
 const paths = {
+  spark:'M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6',
   pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4',
   users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v2',
@@ -28,6 +31,10 @@ let tours = [], bookings = [], frame = 0, selection, timer, page, order = ''
 const defaults = {region:'', day:'', people:1}
 let filters = {...defaults}
 let draft = {...defaults}
+let searched = false
+let craftCategory = '', tourRegion = ''
+let preferences = null
+const sections = {home:'Главная',crafts:'Ремёсла',tours:'Туры',match:'Подборка',saved:'Избранное',trips:'Мои поездки'}
 const images = [['hero','Горная Ингушетия'],['sulak','Сулакский каньон'],['valley','Чегемское ущелье']]
 function notify(message) {
   const toast = document.querySelector('#toast')
@@ -44,19 +51,21 @@ async function request(path,body) {
   return data
 }
 function menu() {
-  nav.innerHTML = [['home','','Каталог'],['saved','heart','Избранное'],['trips','ticket','Мои поездки']].map(([key,i,title])=>
-    `<a href="#${key}" ${page===key?'aria-current="page"':''}>${i?icon(i):''}${title}</a>`).join('')
+  const icons = {match:'spark',saved:'heart',trips:'ticket'}
+  nav.innerHTML = Object.entries(sections).map(([key,title])=>
+    `<a href="#${key}" aria-label="${title}" ${page===key?'aria-current="page"':''}>${icons[key]?icon(icons[key]):''}<span>${title}</span></a>`).join('')
 }
 function favorite(t) {
   const saved = favorites.has(t.id)
   return `<button type="button" class="heart" data-fav="${t.id}" aria-pressed="${saved}" aria-label="${saved?'Удалить из избранного':'В избранное'} — ${esc(t.title)}">${icon('heart')}</button>`
 }
-function card(t) {
+function card(t,rank) {
   return `<article class="card">
     <div class="cover"><img src="${photo(t.image)}" alt="${esc(t.title)}">
-      <span class="tag">${esc(t.category)}</span>${favorite(t)}</div>
+      <span class="tag">${rank?`№ ${rank} · `:''}${esc(t.category)}</span>${favorite(t)}</div>
     <div class="meta">${icon('pin')}${esc(t.region)} <span></span>${icon('clock')}${esc(t.duration)}</div>
-    <h3><a href="#tour/${t.id}">${esc(t.title)}</a></h3>
+    <h3><a href="#tour/${t.id}/${page}">${esc(t.title)}</a></h3>
+    ${t.matches?.length?`<div class="reason">${icon('spark')}${t.matches.map(esc).join(' · ')}</div>`:''}
     <p>${esc(t.summary)}</p>
     <div class="line"><div><b>${price(t.price)}</b> за человека</div>${Object.values(t.dates).some(Boolean)?icon('arrow'):'Нет мест'}</div>
   </article>`
@@ -64,7 +73,7 @@ function card(t) {
 function hero() {
   const [img,title] = images[frame]
   return `<img class="scenery ${img}" src="${photo(img)}" alt="">
-    <h1>Путешествия по<br>Северному Кавказу</h1>
+    <h1>Ремёсла и туры<br>Северного Кавказа</h1>
     <div class="arrows"><span>${icon('pin')}${title}</span>
     <button data-step="-1" aria-label="Предыдущий пейзаж">${icon('left')}</button>
     <button data-step="1" aria-label="Следующий пейзаж">${icon('right')}</button></div>`
@@ -81,19 +90,46 @@ function search() {
     picker('people','users','Участники',draft.people,Array.from({length:Math.min(capacity,100)},(_,n)=>[n+1,persons(n+1)]))+
     `<button class="primary">${icon('search')}Найти</button>`
 }
-const filtered = ()=>filters.region || filters.day || filters.people>1
+function grid(list) {
+  return `<div class="grid">${list.map(t=>card(t)).join('')}</div>`
+}
+function sorting() {
+  return `<label class="sort">${icon('sort')}<select id="sort" aria-label="Сортировка">
+    <option value="">По умолчанию</option><option value="asc" ${order==='asc'?'selected':''}>Сначала дешевле</option>
+    <option value="desc" ${order==='desc'?'selected':''}>Сначала дороже</option></select></label>`
+}
+function preview(kind,title,href) {
+  const list = tours.filter(t=>t.kind===kind)
+  return `<div class="heading"><h2>${title}</h2><a class="more" href="#${href}">Смотреть все ${icon('arrow')}</a></div>
+    ${grid(list.slice(0,3))}`
+}
+function chips(options,active,label) {
+  return `<div class="chips" role="group" aria-label="${label}">${options.map(value=>
+    `<button data-filter="${esc(value)}" aria-pressed="${value===active}">${esc(value || label)}</button>`).join('')}</div>`
+}
 function results() {
-  let list = tours.filter(t=>page==='saved' ? favorites.has(t.id) : (!filters.region || filters.region===t.region) &&
-    (!filtered() || Object.entries(t.dates).some(([d,n])=>(!filters.day || d===filters.day) && n>=filters.people)))
-  if(order) list.sort((a,b)=>(a.price-b.price)*(order==='asc'?1:-1))
+  const home = page==='home'
   const saved = page==='saved'
-  return `<div class="heading"><h2>${saved?'Избранное':filtered()?'Результаты поиска':'Экскурсии и туры'} <small>${list.length}</small></h2>
-    ${!saved && filtered()?'<button class="text" data-reset>Сбросить</button>':''}
-    <label class="sort">${icon('sort')}<select id="sort" aria-label="Сортировка">
-      <option value="">По умолчанию</option><option value="asc" ${order==='asc'?'selected':''}>Сначала дешевле</option>
-      <option value="desc" ${order==='desc'?'selected':''}>Сначала дороже</option></select></label></div>
-    ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:
-    empty(saved?'Сохраните понравившиеся туры сердечком':'Под эти условия нет свободных мест',saved)}`
+  const craft = page==='crafts'
+  if(home && !searched) {
+    return preview('craft','Ремесленные мастер-классы','crafts')+preview('tour','Туры по регионам','tours')
+  }
+  let list, controls = ''
+  if(home) list = tours.filter(t=>available(t,filters))
+  else if(saved) list = tours.filter(t=>favorites.has(t.id))
+  else {
+    const key = craft?'category':'region'
+    const active = craft?craftCategory:tourRegion
+    list = tours.filter(t=>t.kind===(craft?'craft':'tour'))
+    controls = chips(['',...unique(list.map(t=>t[key]))],active,craft?'Все ремёсла':'Все регионы')
+    if(active) list = list.filter(t=>t[key]===active)
+  }
+  if(order) list.sort((a,b)=>(a.price-b.price)*(order==='asc'?1:-1))
+  const title = home?'Результаты поиска':saved?'Избранное':craft?'Ремесленные мастер-классы':'Туры по регионам'
+  const tag = home?'h2':'h1'
+  return `<div class="heading"><${tag}>${title} <small>${list.length}</small></${tag}>
+    ${home?'<button class="text" data-reset>Сбросить</button>':''}${sorting()}</div>
+    ${controls}${list.length?grid(list):empty(saved?'Сохраните мастер-класс или тур сердечком':'Под эти условия нет свободных мест',saved)}`
 }
 function empty(text,link=true) {
   return `<div class="empty"><h3>${text}</h3>${link?'<a class="primary" href="#home">Открыть каталог</a>':'<button class="primary" data-reset>Сбросить поиск</button>'}</div>`
@@ -102,20 +138,61 @@ function catalog() {
   main.innerHTML = (page==='home'?`<section class="banner">${hero()}</section><form id="search">${search()}</form>`:'')+
     `<section id="results">${results()}</section>`
 }
+function suggestions() {
+  if(!preferences) return ''
+  const list = recommend(tours,preferences)
+  if(!list.length) return `<div class="empty"><h3>Совпадений нет</h3><p>Попробуйте выбрать другой интерес или увеличить бюджет.</p>
+    <button class="text" data-clear>Очистить подборку</button></div>`
+  return `<div class="heading"><h2>Подходящие варианты <small>${list.length}</small></h2>
+    <button class="text" data-clear>Сбросить</button></div>${grid(list)}`
+}
+function featured() {
+  const top = monthly(tours)
+  if(!top.length) return ''
+  return `<section class="featured">
+    <div><h1>${top.length===3?'Топ-3 месяца':'Выбор месяца'}</h1>
+    <p>Демонстрационная подборка мастер-классов и туров</p></div>
+    <button class="primary" data-personal>${icon('spark')}Подобрать для себя</button>
+    <div class="grid">${top.map((t,i)=>card(t,i+1)).join('')}</div>
+    </section>`
+}
+function matchPage() {
+  const current = preferences || {interests:[],region:'',hours:'',budget:''}
+  const choices = unique(tours.flatMap(t=>t.interests))
+  const regions = unique(tours.map(t=>t.region))
+  main.innerHTML = featured()+`<section class="match" id="personal">
+    <h2>Персональная подборка</h2>
+    <p>Выберите, что вам интересно. Сначала покажем мастер-классы и туры с наибольшим числом совпадений.</p>
+    <form id="match" class="panel">
+      <fieldset><legend>Ваши интересы</legend><div class="chips">${choices.map(tag=>
+        `<label><input type="checkbox" name="interest" value="${esc(tag)}" ${current.interests.includes(tag)?'checked':''}><span>${esc(tag)}</span></label>`).join('')}</div></fieldset>
+      <div class="criteria">
+        <label>Регион<select name="region"><option value="">Все регионы</option>
+        ${regions.map(r=>`<option ${r===current.region?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+        <label>Бюджет на человека, ₽<input type="number" min="1" step="1" name="budget" value="${current.budget||''}" placeholder="Без ограничений"></label>
+        <label>Сколько есть времени<select name="hours"><option value="">Любая длительность</option>
+        ${[2,3,4,6,8,10].map(h=>`<option value="${h}" ${h===current.hours?'selected':''}>До ${h} часов</option>`).join('')}</select></label>
+        <button class="primary">${icon('spark')}Подобрать</button>
+      </div>
+    </form></section><section id="results" aria-live="polite">${suggestions()}</section>`
+}
 function back(href,label) {
   return `<a class="back" href="#${href}">${icon('left')}${label}</a>`
 }
-function detail(t,preferred) {
-  const count = preferred ? 1 : filters.people
+function detail(t,preferred,from) {
+  const origin = Object.hasOwn(sections,from) ? from : t.kind==='craft'?'crafts':'tours'
+  const count = origin==='home' ? filters.people : 1
   const days = Object.keys(t.dates)
-  const day = [preferred,filters.day,...days].find(d=>t.dates[d]>=count) || days.find(d=>t.dates[d])
+  const day = [preferred,origin==='home'?filters.day:'',...days].find(d=>t.dates[d]>=count) || days.find(d=>t.dates[d])
   selection = {tour:t.id, day, people:Math.min(count,t.dates[day]||1), requestId:crypto.randomUUID()}
-  main.innerHTML = back('home','В каталог')+`<div class="detail">
+  main.innerHTML = back(origin,sections[origin])+`<div class="detail">
     <section><div class="cover"><img src="${photo(t.image)}" alt="${esc(t.title)}">${favorite(t)}</div>
     <div class="meta">${icon('pin')}${esc(t.region)} <span></span>${icon('clock')}${esc(t.duration)} <span></span>${esc(t.category)}</div>
-    <h1>${esc(t.title)}</h1><p>${esc(t.details)}</p></section>
+    <h1>${esc(t.title)}</h1><p>${esc(t.details)}</p>
+    <h3>Что входит в стоимость</h3>
+    <ul class="included">${t.includes.map(item=>`<li>${icon('check')}${esc(item)}</li>`).join('')}</ul></section>
     <section class="panel"><div class="cost"><b>${price(t.price)}</b> за человека</div>
-    <h3>Дата поездки</h3><div class="dates">${days.map(d=>`<button data-day="${d}" aria-pressed="${day===d}" ${t.dates[d]?'':'disabled'}>
+    <h3>${t.kind==='craft'?'Дата занятия':'Дата поездки'}</h3><div class="dates">${days.map(d=>`<button data-day="${d}" aria-pressed="${day===d}" ${t.dates[d]?'':'disabled'}>
     ${date(d,true)}<small>${t.dates[d]?seats(t.dates[d]):'Нет мест'}</small></button>`).join('')}</div>
     ${day?`<div class="line"><b>Участники</b><div class="counter"><button data-add="-1" aria-label="Убрать участника">−</button>
     <input id="people" type="number" min="1" value="${selection.people}" aria-label="Количество участников">
@@ -214,18 +291,19 @@ async function render() {
     if(current!==generation)return
     tours = data.tours
     bookings = data.bookings
-    const [route,id,day] = location.hash.slice(1).split('/')
+    const [route,id,context] = location.hash.slice(1).split('/')
     page = route || 'home'
     menu()
     const tour = tours.find(t=>t.id===id)
     const b = bookings.find(b=>b.code===id)
-    if(page==='home' || page==='saved') catalog()
-    else if(page==='tour' && tour) detail(tour,day)
+    if(['home','crafts','tours','saved'].includes(page)) catalog()
+    else if(page==='match') matchPage()
+    else if(page==='tour' && tour) detail(tour,context?.startsWith('20')?context:undefined,context)
     else if(page==='trips') main.innerHTML=back('home','В каталог')+'<h1>Мои поездки</h1>'+
       (bookings.length?`<section class="history">${bookings.map(b=>receipt(b,false)).join('')}</section>`:empty('У вас пока нет поездок'))
-    else if(page==='booking' && b) main.innerHTML=back('home','В каталог')+`<div class="single"><h1>${b.cancelled?'Бронь отменена':'Поездка забронирована'}</h1>${receipt(b,true)}</div>`
+    else if(page==='booking' && b) main.innerHTML=back('home','В каталог')+`<div class="single"><h1>${b.cancelled?'Бронь отменена':'Бронь подтверждена'}</h1>${receipt(b,true)}</div>`
     else main.innerHTML=empty('Страница не найдена')
-    document.title=(main.querySelector('h1')?.innerText.replace('\n',' ') || 'Избранное')+' — Кавказ рядом'
+    document.title=(main.querySelector('h1')?.innerText.replace('\n',' ') || sections[page] || 'Каталог')+' — Кавказ рядом'
     window.scrollTo(0,0)
     main.focus({preventScroll:true})
   } catch(e) {
@@ -247,6 +325,16 @@ main.addEventListener('change',e=>{
 })
 main.addEventListener('submit',e=>{
   e.preventDefault()
+  if(e.target.id==='match') {
+    const values = new FormData(e.target)
+    preferences = {interests:values.getAll('interest'),budget:Number(values.get('budget')),
+      hours:Number(values.get('hours')),region:values.get('region')}
+    const section = main.querySelector('#results')
+    section.innerHTML=suggestions()
+    section.scrollIntoView({block:'start',behavior:'smooth'})
+    return
+  }
+  searched=true
   filters={...draft}
   const section=main.querySelector('#results')
   section.innerHTML=results()
@@ -262,7 +350,22 @@ main.addEventListener('click',e=>{
     frame=(frame+Number(d.step)+images.length)%images.length
     main.querySelector('.banner').innerHTML=hero()
   }
+  if('personal' in d) {
+    main.querySelector('#personal').scrollIntoView({behavior:'smooth'})
+    main.querySelector('#match input').focus({preventScroll:true})
+  }
+  if('filter' in d) {
+    if(page==='crafts') craftCategory=d.filter
+    else tourRegion=d.filter
+    main.querySelector('#results').innerHTML=results()
+  }
+  if('clear' in d) {
+    preferences=null
+    matchPage()
+    main.querySelector('#personal').scrollIntoView()
+  }
   if('reset' in d) {
+    searched=false
     filters={...defaults}
     draft={...defaults}
     catalog()

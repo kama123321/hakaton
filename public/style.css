@@ -162,3 +162,75 @@ dialog small{margin-top:12px}
   .receipt .line b{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Навигация и подбор маршрутов */
+nav{gap:clamp(16px,2.1vw,32px)}
+nav a:nth-child(4) .icon,.reason .icon{color:#bb7120}
+.heading h1{font-size:clamp(28px,3vw,40px)}
+.more,.reason,.included li{display:flex;align-items:center;gap:8px;color:var(--green)}
+.more{margin-left:auto;font-size:15px;font-weight:750;white-space:nowrap}
+.more:hover{text-decoration:underline}
+.reason{font-size:13px;font-weight:700;margin-top:8px}
+.reason .icon{width:17px}
+.included{list-style:none;padding:0;display:grid;gap:9px;margin-bottom:32px}
+.included .icon{width:18px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:26px}
+.chips button,.chips label span{display:block;border:1px solid var(--border);border-radius:25px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.chips button:hover,.chips label:hover span{border-color:var(--green)}
+.chips button[aria-pressed=true],.chips input:checked+span{background:var(--green);color:white;border-color:var(--green)}
+.chips label{position:relative}
+.chips input{position:absolute;width:1px;height:1px;opacity:0}
+.chips input:focus-visible+span{outline:3px solid #efa646;outline-offset:3px}
+.featured{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding-top:42px}
+.featured>div:first-child p{margin:9px 0 0}
+.featured .grid{width:100%}
+.featured .tag{background:#fff4db;color:#633f12}
+.featured+.match{border-top:1px solid var(--border);margin-top:42px}
+.match{padding-top:40px}
+@media(max-width:760px){.featured{padding-top:14px;gap:18px}.featured>div:first-child p{font-size:14px}.featured .primary{font-size:15px;min-height:44px}}
+.match p{font-size:17px;margin:12px 0 28px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:19px;font-weight:800;margin-bottom:16px;padding:0}
+.criteria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:18px;align-items:end;border-top:1px solid var(--border);padding-top:24px}
+.criteria label{font-size:14px;font-weight:750}
+.criteria input,.criteria select{display:block;margin-top:8px;width:100%;height:53px;padding:0 12px;border:1px solid #c9d6d3;border-radius:12px;font-weight:550;background:white;font-size:16px}
+#results{scroll-margin:20px}
+@media(min-width:761px) and (max-width:1020px) {
+  nav{font-size:14px;gap:14px}
+  .brand{font-size:19px;gap:6px}
+  .brand img{width:38px}
+  nav a:last-child{padding:0 11px}
+  nav a:nth-child(5) span,nav a:last-child span{display:none}
+  .criteria{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  header{display:grid;grid-template-columns:repeat(4,auto);gap:8px 0;align-items:center;padding:12px 0 16px;justify-content:space-between;position:relative}
+  .brand{grid-column:1/-1;margin:0;gap:6px;font-size:19px;height:39px}
+  nav{display:contents}
+  nav a{justify-content:center;font-size:clamp(12px,3.55vw,15px)}
+  nav a:nth-child(n+5){position:absolute;top:12px;right:0;width:39px;height:39px;border-radius:50%}
+  nav a:nth-child(5){right:46px}
+  nav a:nth-child(n+5) span{display:none}
+  nav a:nth-child(n+5) .icon{width:22px;height:22px}
+  nav a:nth-child(n+5)[aria-current]{background:var(--green);color:white}
+  .heading h1{font-size:26px;text-wrap:balance}
+  .heading h2{font-size:21px}
+  .more{font-size:13px;gap:4px}
+  .more .icon{width:17px}
+  .chips{gap:7px;margin-bottom:18px}
+  .chips button,.chips label span{padding:8px 13px;font-size:13px}
+  .detail .panel{grid-row:2}
+  .included{font-size:15px;margin-bottom:12px}
+  .match{padding-top:18px}
+  .match p{font-size:15px;margin:10px 0 20px}
+  .criteria{grid-template-columns:1fr 1fr;gap:14px;padding-top:18px}
+  .criteria input,.criteria select{height:46px}
+  .criteria .primary{min-height:46px}
+}
+@media(max-width:530px){
+  .criteria{grid-template-columns:1fr}
+  .heading{padding:22px 0 17px}
+  .heading h2{max-width:60%}
+  .heading .sort{margin-left:0}
+  .heading .more{margin-left:auto}
+}
