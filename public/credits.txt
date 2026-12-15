@@ -1,0 +1,26 @@
+Фотографии с Wikimedia Commons. Изображения уменьшены и преобразованы в WebP.
+В шапке фото башен показано зеркально. Кадрирование зависит от ширины экрана.
+Для каждого файла действует указанная лицензия оригинала.
+
+sulak.webp — Аль-Гимравий · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Sulak_Canyon_in_Dagestan.jpg
+
+valley.webp — Alexander Novikov · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Chegem-001.jpg
+
+egikal.webp — Tumho · CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Egikal.jpg
+
+fort.webp — Sergey Sebelev · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Дербент._Стены_крепости_Нарын-Кала.jpg
+
+erzi.webp — Vyacheslav Argenberg · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://commons.wikimedia.org/wiki/File:Erzi,_Ingushetia,_Erzi_tower_complex,_panoramic_view.jpg
+
+snow.webp — Dendaris · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://commons.wikimedia.org/wiki/File:Эльбрус_летним_утром.jpg
+
+hero.webp — Vyacheslav Argenberg · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://commons.wikimedia.org/wiki/File:Caucasus,_Ingushetia,_Ингушские_боевые_и_смотровые_башни_на_закате,_горы_Кавказа.jpg
+
+Шрифт Manrope, SIL Open Font License 1.1 — /fonts/Manrope.txt
