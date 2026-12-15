@@ -2,49 +2,41 @@ import classNames from 'classnames/bind';
 import type { FC } from 'react';
 
 import { Icon } from 'components/Icon';
+import { IconButton } from 'components/IconButton';
+import { ContentContainer } from 'components/Layout';
+import { Typography } from 'components/Typography';
+import { images, TEXTS } from 'containers/MainPage/constants';
 import { photo } from 'utils/format';
 
 import styles from './styles.module.pcss';
 
 const cx = classNames.bind(styles);
 
-const images = [
-  ['carpets', 'Дагестан'],
-  ['sulak', 'Сулакский каньон'],
-  ['valley', 'Чегемское ущелье'],
-  ['hero', 'Горная Ингушетия'],
-];
-
-type HeroProps = { frame: number; change: (index: number) => void };
-
-export const Hero: FC<HeroProps> = ({ frame, change }) => {
+type HeroProps = { frame: number; onChange: (index: number) => void };
+export const Hero: FC<HeroProps> = ({ frame, onChange }) => {
   const [image, title] = images[frame];
-  const step = (delta: number) => change((frame + delta + images.length) % images.length);
+  const handleStep = (delta: number) => onChange((frame + delta + images.length) % images.length);
   return (
-    <section className={cx('banner')}>
+    <ContentContainer className={cx('banner')}>
       <img
         className={cx('scenery', { mirrored: image === 'hero' })}
         data-image={image}
         src={photo(image)}
         alt=""
       />
-      <h1>
-        Ремёсла и туры
+      <Typography variant="h1">
+        {TEXTS.hero}
         <br />
-        Северного Кавказа
-      </h1>
+        {TEXTS.region}
+      </Typography>
       <div className={cx('arrows')}>
         <span aria-live="polite">
           <Icon name="pin" />
           {title}
         </span>
-        <button data-step="-1" aria-label="Предыдущий пейзаж" onClick={() => step(-1)}>
-          <Icon name="left" />
-        </button>
-        <button data-step="1" aria-label="Следующий пейзаж" onClick={() => step(1)}>
-          <Icon name="right" />
-        </button>
+        <IconButton data-step="-1" label={TEXTS.prev} icon="left" onClick={() => handleStep(-1)} />
+        <IconButton data-step="1" label={TEXTS.next} icon="right" onClick={() => handleStep(1)} />
       </div>
-    </section>
+    </ContentContainer>
   );
 };

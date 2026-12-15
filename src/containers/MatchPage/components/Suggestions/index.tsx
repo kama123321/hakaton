@@ -1,34 +1,31 @@
 import type { FC } from 'react';
 
+import { Button } from 'components/Button';
+import { EmptyState } from 'components/EmptyState';
+import { ContentHeader } from 'components/Layout';
 import { TourGrid } from 'components/TourGrid';
-import { useTravelData } from 'hooks/useTravelData';
-import { recommend, type Preferences } from 'utils/selection';
+import { TEXTS as COMMON } from 'constants/common';
+import { TEXTS } from 'containers/MatchPage/constants';
+import type { Offer } from 'types/api';
 
-type SuggestionsProps = { preferences: Preferences; clear: () => void };
+type SuggestionsProps = { items: Offer[]; onClear: () => void };
 
-export const Suggestions: FC<SuggestionsProps> = ({ preferences, clear }) => {
-  const { tours } = useTravelData();
-  const items = recommend(tours, preferences);
+export const Suggestions: FC<SuggestionsProps> = ({ items, onClear }) => {
   if (!items.length)
     return (
-      <div className="empty">
-        <h3>Совпадений нет</h3>
-        <p>Попробуйте выбрать другой интерес или увеличить бюджет.</p>
-        <button className="text" data-clear="" onClick={clear}>
-          Очистить подборку
-        </button>
-      </div>
+      <EmptyState title={TEXTS.empty} description={TEXTS.suggestion}>
+        <Button variant="text" data-clear="" onClick={onClear}>
+          {TEXTS.clear}
+        </Button>
+      </EmptyState>
     );
   return (
     <>
-      <div className="heading">
-        <h2>
-          Подходящие варианты <small>{items.length}</small>
-        </h2>
-        <button className="text" data-clear="" onClick={clear}>
-          Сбросить
-        </button>
-      </div>
+      <ContentHeader level="h2" title={TEXTS.results} count={items.length}>
+        <Button variant="text" data-clear="" onClick={onClear}>
+          {COMMON.reset}
+        </Button>
+      </ContentHeader>
       <TourGrid items={items} />
     </>
   );

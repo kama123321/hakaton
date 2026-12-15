@@ -1,49 +1,49 @@
-import classNames from 'classnames/bind';
 import type { FC } from 'react';
+
+import { Button } from 'components/Button';
+import { SummaryRow } from 'components/Layout';
+import { TextField } from 'components/TextField';
+import { TEXTS as COMMON } from 'constants/common';
+import { TEXTS } from 'containers/TourPage/constants';
 
 import styles from './styles.module.pcss';
 
-const cx = classNames.bind(styles);
+type CounterProps = { value: string; max: number; onChange: (value: string) => void };
 
-type CounterProps = {
-  value: string;
-  max: number;
-  change: (value: string) => void;
-};
-
-export const Counter: FC<CounterProps> = ({ value, max, change }) => {
-  const n = Number(value);
-  const step = (delta: number) => change(String(Math.min(max, Math.max(1, Math.trunc(n) + delta))));
-  return (
-    <div className="line">
-      <b>Участники</b>
-      <div className={cx('counter')}>
-        <button
-          data-add="-1"
-          aria-label="Убрать участника"
-          disabled={n <= 1}
-          onClick={() => step(-1)}
-        >
-          −
-        </button>
-        <input
-          id="people"
-          type="number"
-          min="1"
-          max={max}
-          value={value}
-          onChange={(event) => change(event.target.value)}
-          aria-label="Количество участников"
-        />
-        <button
-          data-add="1"
-          aria-label="Добавить участника"
-          disabled={n >= max}
-          onClick={() => step(1)}
-        >
-          +
-        </button>
-      </div>
+export const Counter: FC<CounterProps> = ({ value, max, onChange }) => {
+  const count = Number(value);
+  const handleStep = (delta: number) =>
+    onChange(String(Math.min(max, Math.max(1, Math.trunc(count) + delta))));
+  const controls = (
+    <div className={styles.counter}>
+      <Button
+        variant="plain"
+        data-add="-1"
+        aria-label={TEXTS.remove}
+        disabled={count <= 1}
+        onClick={() => handleStep(-1)}
+      >
+        −
+      </Button>
+      <TextField
+        id="people"
+        type="number"
+        min="1"
+        max={max}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        aria-label={TEXTS.count}
+      />
+      <Button
+        variant="plain"
+        data-add="1"
+        aria-label={TEXTS.add}
+        disabled={count >= max}
+        onClick={() => handleStep(1)}
+      >
+        +
+      </Button>
     </div>
   );
+  return <SummaryRow label={COMMON.participants} emphasis="label" value={controls} />;
 };

@@ -1,9 +1,14 @@
 import classNames from 'classnames/bind';
 import { type FC, useState } from 'react';
 
+import { Button } from 'components/Button';
 import { CancelDialog } from 'components/CancelDialog';
+import { Card } from 'components/Card';
 import { Icon } from 'components/Icon';
-import { bookingUrl, tourUrl } from 'constants/routes';
+import { FooterActions, SummaryRow } from 'components/Layout';
+import { Typography } from 'components/Typography';
+import { BOOKING_TEXTS as TEXTS } from 'constants/booking';
+import { bookingUrl, sections, tourUrl } from 'constants/routes';
 import { useTravelData } from 'hooks/useTravelData';
 import type { Booking } from 'types/api';
 import { date, persons, price, seats } from 'utils/format';
@@ -11,51 +16,45 @@ import { date, persons, price, seats } from 'utils/format';
 import styles from './styles.module.pcss';
 
 const cx = classNames.bind(styles);
-
 type ReceiptProps = { booking: Booking; single?: boolean };
 
 export const Receipt: FC<ReceiptProps> = ({ booking, single }) => {
   const { tours } = useTravelData();
   const [confirming, setConfirming] = useState(false);
   const { code, tour, day, cancelled, people, total, title } = booking;
-  const free = tours.find((t) => t.id === tour)?.dates[day];
+  const free = tours.find((item) => item.id === tour)?.dates[day];
+  const handleCancel = () => setConfirming(true);
+  const handleClose = () => setConfirming(false);
+  const status = (
+    <strong className={cx('status', { cancelled })}>
+      <Icon name={cancelled ? 'close' : 'check'} />
+      {cancelled ? TEXTS.cancelledStatus : TEXTS.activeStatus}
+    </strong>
+  );
   return (
-    <article className={cx('receipt', 'panel')}>
-      <div className="line">
-        <strong className={cx('status', { cancelled })}>
-          <Icon name={cancelled ? 'close' : 'check'} />
-          {cancelled ? 'Отменено' : 'Подтверждено'}
-        </strong>
-        <span>№ {code}</span>
-      </div>
-      <h2>{title}</h2>
-      <p>
+    <Card className={cx('receipt')}>
+      <SummaryRow label={status} value={<span>№ {code}</span>} />
+      <Typography variant="h2">{title}</Typography>
+      <Typography>
         {date(day)} · {persons(people)}
-      </p>
-      <div className="line">
-        Итоговая стоимость<b>{price(total)}</b>
-      </div>
+      </Typography>
+      <SummaryRow label={TEXTS.total} value={price(total)} emphasis="value" />
       {free != null && (
-        <a className="back" href={tourUrl(tour, day)}>
-          На эту дату свободно {seats(free)} <Icon name="arrow" />
-        </a>
+        <Button variant="plain" className="back" href={tourUrl(tour, day)} endIcon="arrow">
+          {TEXTS.free} {seats(free)}
+        </Button>
       )}
-      <div className={cx('actions')}>
-        {single ?
-          <a className="primary" href="#trips">
-            Мои поездки
-          </a>
-        : <a className="primary" href={bookingUrl(code)}>
-            Подробнее
-          </a>
-        }
+      <FooterActions>
+        <Button href={single ? '#trips' : bookingUrl(code)}>
+          {single ? sections.trips : TEXTS.details}
+        </Button>
         {!cancelled && free != null && (
-          <button className="text" data-cancel={code} onClick={() => setConfirming(true)}>
-            Отменить бронь
-          </button>
+          <Button variant="text" data-cancel={code} onClick={handleCancel}>
+            {TEXTS.cancel}
+          </Button>
         )}
-      </div>
-      {confirming && <CancelDialog booking={booking} close={() => setConfirming(false)} />}
-    </article>
+      </FooterActions>
+      {confirming && <CancelDialog booking={booking} onClose={handleClose} />}
+    </Card>
   );
 };

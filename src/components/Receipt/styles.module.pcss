@@ -19,19 +19,12 @@
 .receipt :global(.back) {
   margin-top: 0;
 }
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  flex-wrap: wrap;
-}
 @media (max-width: 530px) {
   .receipt :global(.line):first-child,
-  .receipt :global(.text) {
+  .receipt [data-variant='text'] {
     font-size: 12px;
   }
-  .receipt :global(.primary) {
+  .receipt [data-variant='contained'] {
     padding: 11px 15px;
   }
   .receipt :global(.line) b {

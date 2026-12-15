@@ -1,8 +1,9 @@
 import { Back } from 'components/Back';
+import { EmptyState } from 'components/EmptyState';
+import { TEXTS } from 'constants/common';
 
 export const NotFoundPage = () => (
-  <div className="empty">
-    <h1>Страница не найдена</h1>
+  <EmptyState title={TEXTS.notFound} level="h1">
     <Back />
-  </div>
+  </EmptyState>
 );

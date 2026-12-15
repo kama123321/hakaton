@@ -1,14 +1,16 @@
-import classNames from 'classnames/bind';
 import type { FC } from 'react';
 
-import { Icon } from 'components/Icon';
-import { useTravelData } from 'hooks/useTravelData';
-import { unique } from 'utils/format';
+import { Button } from 'components/Button';
+import { Card } from 'components/Card';
+import { Chip } from 'components/Chip';
+import { ChipGroup } from 'components/ChipGroup';
+import { Select } from 'components/Select';
+import { TextField } from 'components/TextField';
+import { durations, TEXTS } from 'containers/MatchPage/constants';
 import type { Preferences } from 'utils/selection';
 
+import { usePreferenceForm } from './usePreferenceForm';
 import styles from './styles.module.pcss';
-
-const cx = classNames.bind(styles);
 
 type PreferenceFormProps = {
   initial: Preferences | null;
@@ -16,76 +18,46 @@ type PreferenceFormProps = {
 };
 
 export const PreferenceForm: FC<PreferenceFormProps> = ({ initial, onSubmit }) => {
-  const { tours } = useTravelData();
-  const choices = unique(tours.flatMap((t) => t.interests));
-  const regions = unique(tours.map((t) => t.region));
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    onSubmit({
-      interests: values.getAll('interest').map(String),
-      budget: Number(values.get('budget')),
-      hours: Number(values.get('hours')),
-      region: String(values.get('region')),
-    });
-  }
-
+  const { choices, regions, handleSubmit } = usePreferenceForm(onSubmit);
   return (
-    <form id="match" className={cx('panel', 'form')} onSubmit={submit}>
-      <fieldset>
-        <legend>Ваши интересы</legend>
-        <div className="chips">
-          {choices.map((tag) => (
-            <label key={tag}>
-              <input
-                type="checkbox"
-                name="interest"
-                value={tag}
-                defaultChecked={initial?.interests.includes(tag)}
-              />
-              <span>{tag}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className={cx('criteria')}>
-        <label>
-          Регион
-          <select name="region" defaultValue={initial?.region}>
-            <option value="">Все регионы</option>
-            {regions.map((region) => (
-              <option key={region}>{region}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Бюджет на человека, ₽
-          <input
-            type="number"
-            min="1"
-            step="1"
-            name="budget"
-            defaultValue={initial?.budget || ''}
-            placeholder="Без ограничений"
+    <Card as="form" id="match" className={styles.form} onSubmit={handleSubmit}>
+      <ChipGroup label={TEXTS.interests} showLegend>
+        {choices.map((tag) => (
+          <Chip
+            key={tag}
+            name="interest"
+            value={tag}
+            label={tag}
+            defaultChecked={initial?.interests.includes(tag)}
           />
-        </label>
-        <label>
-          Сколько есть времени
-          <select name="hours" defaultValue={initial?.hours || ''}>
-            <option value="">Любая длительность</option>
-            {[2, 3, 4, 6, 8, 10].map((h) => (
-              <option key={h} value={h}>
-                До {h} часов
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="primary">
-          <Icon name="spark" />
-          Подобрать
-        </button>
+        ))}
+      </ChipGroup>
+      <div className={styles.criteria}>
+        <Select
+          label={TEXTS.region}
+          name="region"
+          defaultValue={initial?.region}
+          options={regions}
+        />
+        <TextField
+          label={TEXTS.budget}
+          type="number"
+          min="1"
+          step="1"
+          name="budget"
+          defaultValue={initial?.budget || ''}
+          placeholder={TEXTS.unlimited}
+        />
+        <Select
+          label={TEXTS.time}
+          name="hours"
+          defaultValue={initial?.hours || ''}
+          options={durations}
+        />
+        <Button type="submit" startIcon="spark">
+          {TEXTS.submit}
+        </Button>
       </div>
-    </form>
+    </Card>
   );
 };

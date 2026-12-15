@@ -1,69 +1,60 @@
-import classNames from 'classnames/bind';
 import type { FC } from 'react';
 
-import { Icon } from 'components/Icon';
+import { Button } from 'components/Button';
+import { Card } from 'components/Card';
+import { SummaryRow } from 'components/Layout';
+import { PricePerPerson } from 'components/PricePerPerson';
+import { Typography } from 'components/Typography';
+import { TEXTS } from 'containers/TourPage/constants';
 import type { Tour } from 'types/api';
-import { price, seats } from 'utils/format';
+import { price } from 'utils/format';
 
 import { Checkout } from '../Checkout';
 import { Counter } from '../Counter';
 import { DatePicker } from '../DatePicker';
 import { useBookingPanel } from './useBookingPanel';
-
 import styles from './styles.module.pcss';
 
-const cx = classNames.bind(styles);
-
-type BookingPanelProps = {
-  tour: Tour;
-  preferred?: string;
-  count: number;
-};
+type BookingPanelProps = { tour: Tour; preferred?: string; count: number };
 
 export const BookingPanel: FC<BookingPanelProps> = ({ tour, preferred, count }) => {
   const { day, selectDay, value, setValue, open, setOpen, requestId, max, people, valid } =
     useBookingPanel(tour.dates, count, preferred);
-
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
   return (
-    <section className={cx('panel', 'booking')}>
-      <div className={cx('cost')}>
-        <b>{price(tour.price)}</b> за человека
-      </div>
-      <h3>{tour.kind === 'craft' ? 'Дата занятия' : 'Дата поездки'}</h3>
-      <DatePicker dates={tour.dates} day={day} change={selectDay} />
+    <Card as="section" className={styles.booking}>
+      <PricePerPerson amount={tour.price} className={styles.cost} />
+      <Typography variant="h3">
+        {tour.kind === 'craft' ? TEXTS.craftDate : TEXTS.tourDate}
+      </Typography>
+      <DatePicker dates={tour.dates} day={day} onChange={selectDay} />
       {day ?
         <>
-          <Counter value={value} max={max} change={setValue} />
+          <Counter value={value} max={max} onChange={setValue} />
           <div id="amount" aria-live="polite">
             {valid ?
-              <div className="line">
-                {price(tour.price)} × {people}
-                <b>{price(tour.price * people)}</b>
-              </div>
-            : <p className="error">
-                Укажите целое число от 1 до {max}. Свободно {seats(max)}.
-              </p>
-            }
+              <SummaryRow
+                label={price(tour.price) + ' × ' + people}
+                emphasis="value"
+                value={price(tour.price * people)}
+              />
+            : <Typography variant="error">{TEXTS.invalidCount(max)}</Typography>}
           </div>
-          <button
-            className="primary wide"
-            id="book"
-            disabled={!valid}
-            onClick={() => setOpen(true)}
-          >
-            Забронировать <Icon name="arrow" />
-          </button>
+          <Button id="book" fullWidth disabled={!valid} endIcon="arrow" onClick={handleOpen}>
+            {TEXTS.book}
+          </Button>
           {open && (
             <Checkout
               tour={tour}
               day={day}
               people={people}
               requestId={requestId}
-              close={() => setOpen(false)}
+              onClose={handleClose}
             />
           )}
         </>
-      : <p>Свободных мест нет. Выберите другой маршрут.</p>}
-    </section>
+      : <Typography>{TEXTS.soldOut}</Typography>}
+    </Card>
   );
 };

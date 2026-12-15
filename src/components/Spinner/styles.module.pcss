@@ -1,0 +1,24 @@
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.spinner:before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner:before {
+    animation: none;
+  }
+}

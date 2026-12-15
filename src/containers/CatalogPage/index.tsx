@@ -1,42 +1,32 @@
 import type { FC } from 'react';
 
+import { Chip } from 'components/Chip';
+import { ChipGroup } from 'components/ChipGroup';
+import { ContentContainer } from 'components/Layout';
 import { Results } from 'components/Results';
-import { kinds, titles } from 'constants/catalog';
-import { useAppDispatch, useAppSelector } from 'hooks/store';
-import { useTravelData } from 'hooks/useTravelData';
-import { setActive } from 'store/slices/catalog';
-import { unique } from 'utils/format';
+import { titles } from 'constants/catalog';
+
+import { useCatalog } from './hooks/useCatalog';
 
 type CatalogPageProps = { section: keyof typeof titles };
 
 export const CatalogPage: FC<CatalogPageProps> = ({ section }) => {
-  const { tours } = useTravelData();
-  const active = useAppSelector((state) => state.catalog.active);
-  const dispatch = useAppDispatch();
-  const field = section === 'crafts' ? 'category' : 'region';
-  const label = section === 'crafts' ? 'Все ремёсла' : 'Все регионы';
-  const items = tours.filter((t) => t.kind === kinds[section]);
-  const values = ['', ...unique(items.map((t) => t[field]))];
-  const selected = active[section];
+  const { filtered, label, options, selected, handleSelect } = useCatalog(section);
   return (
-    <section id="results">
-      <Results
-        title={titles[section]}
-        items={items.filter((t) => !selected || t[field] === selected)}
-      >
-        <div className="chips" role="group" aria-label={label}>
-          {values.map((value) => (
-            <button
+    <ContentContainer id="results">
+      <Results title={titles[section]} items={filtered}>
+        <ChipGroup label={label}>
+          {options.map((value) => (
+            <Chip
               key={value}
-              data-filter={value}
-              aria-pressed={value === selected}
-              onClick={() => dispatch(setActive({ ...active, [section]: value }))}
-            >
-              {value || label}
-            </button>
+              value={value}
+              label={value || label}
+              selected={value === selected}
+              onSelect={handleSelect}
+            />
           ))}
-        </div>
+        </ChipGroup>
       </Results>
-    </section>
+    </ContentContainer>
   );
 };

@@ -1,19 +1,17 @@
 import type { FC } from 'react';
 
-type EmptyProps = { title: string; reset?: () => void };
+import { Button } from 'components/Button';
+import { EmptyState } from 'components/EmptyState';
+import { TEXTS } from 'constants/common';
 
-export const Empty: FC<EmptyProps> = ({ title, reset }) => {
-  return (
-    <div className="empty">
-      <h3>{title}</h3>
-      {reset ?
-        <button className="primary" data-reset="" onClick={reset}>
-          Сбросить поиск
-        </button>
-      : <a className="primary" href="#home">
-          Открыть каталог
-        </a>
-      }
-    </div>
-  );
-};
+type EmptyProps = { title: string; onReset?: () => void };
+
+export const Empty: FC<EmptyProps> = ({ title, onReset }) => (
+  <EmptyState title={title}>
+    {onReset ?
+      <Button data-reset="" onClick={onReset}>
+        {TEXTS.resetSearch}
+      </Button>
+    : <Button href="#home">{TEXTS.openCatalog}</Button>}
+  </EmptyState>
+);

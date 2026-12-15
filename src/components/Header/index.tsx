@@ -1,6 +1,7 @@
 import classNames from 'classnames/bind';
 
 import { Icon } from 'components/Icon';
+import { TEXTS } from 'constants/common';
 import { sections, type Section } from 'constants/routes';
 import { useSection } from 'hooks/useSection';
 
@@ -15,9 +16,9 @@ export const Header = () => {
       <div className={cx('wrap', 'inner')}>
         <a className={cx('brand')} href="#home">
           <img src="/mark.svg" width="70" height="70" alt="" />
-          Этно путь
+          {TEXTS.brand}
         </a>
-        <nav aria-label="Меню" className={cx('menu')}>
+        <nav aria-label={TEXTS.menu} className={cx('menu')}>
           {(Object.keys(sections) as Section[]).map((key) => {
             const icon =
               key === 'saved' ? 'heart'

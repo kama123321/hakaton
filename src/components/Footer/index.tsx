@@ -1,10 +1,12 @@
+import { TEXTS } from 'constants/common';
+
 import styles from './styles.module.pcss';
 
 export const Footer = () => (
   <footer className={styles.footer}>
-    <span>Этно путь</span>
+    <span>{TEXTS.brand}</span>
     <a href="/credits.txt" target="_blank" rel="noopener">
-      Авторы фотографий
+      {TEXTS.credits}
     </a>
   </footer>
 );

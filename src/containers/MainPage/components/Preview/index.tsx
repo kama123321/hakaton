@@ -1,28 +1,26 @@
-import classNames from 'classnames/bind';
 import type { FC } from 'react';
 
-import { Icon } from 'components/Icon';
+import { Button } from 'components/Button';
+import { ContentHeader } from 'components/Layout';
 import { TourGrid } from 'components/TourGrid';
 import { kinds, titles } from 'constants/catalog';
+import { TEXTS } from 'containers/MainPage/constants';
 import { useTravelData } from 'hooks/useTravelData';
 
 import styles from './styles.module.pcss';
-
-const cx = classNames.bind(styles);
 
 type PreviewProps = { section: keyof typeof titles };
 
 export const Preview: FC<PreviewProps> = ({ section }) => {
   const { tours } = useTravelData();
-  const items = tours.filter((t) => t.kind === kinds[section]).slice(0, 3);
+  const items = tours.filter((tour) => tour.kind === kinds[section]).slice(0, 3);
   return (
     <>
-      <div className="heading">
-        <h2>{titles[section]}</h2>
-        <a className={cx('more')} href={'#' + section}>
-          Смотреть все <Icon name="arrow" />
-        </a>
-      </div>
+      <ContentHeader level="h2" title={titles[section]}>
+        <Button variant="plain" className={styles.more} href={'#' + section} endIcon="arrow">
+          {TEXTS.more}
+        </Button>
+      </ContentHeader>
       <TourGrid items={items} />
     </>
   );

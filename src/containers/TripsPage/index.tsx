@@ -1,6 +1,10 @@
 import { Back } from 'components/Back';
 import { Empty } from 'components/Empty';
+import { ContentContainer } from 'components/Layout';
 import { Receipt } from 'components/Receipt';
+import { Typography } from 'components/Typography';
+import { TEXTS } from 'constants/common';
+import { sections } from 'constants/routes';
 import { useTravelData } from 'hooks/useTravelData';
 
 import styles from './styles.module.pcss';
@@ -10,14 +14,14 @@ export const TripsPage = () => {
   return (
     <>
       <Back />
-      <h1>Мои поездки</h1>
+      <Typography variant="h1">{sections.trips}</Typography>
       {bookings.length ?
-        <section className={styles.history}>
+        <ContentContainer className={styles.history}>
           {bookings.map((booking) => (
             <Receipt key={booking.code} booking={booking} />
           ))}
-        </section>
-      : <Empty title="У вас пока нет поездок" />}
+        </ContentContainer>
+      : <Empty title={TEXTS.noTrips} />}
     </>
   );
 };

@@ -1,49 +1,52 @@
-import classNames from 'classnames/bind';
-import { type FC, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { type FC, type ReactNode, useLayoutEffect, useRef, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 
-import { Icon } from 'components/Icon';
+import { IconButton } from 'components/IconButton';
+import { Typography } from 'components/Typography';
+import { TEXTS } from 'constants/common';
 
 import styles from './styles.module.pcss';
 
-const cx = classNames.bind(styles);
-
 type ModalProps = {
   title: string;
-  close: () => void;
+  onClose: () => void;
   busy: boolean;
   children: ReactNode;
+  footer?: ReactNode;
 };
 
-export const Modal: FC<ModalProps> = ({ title, close, busy, children }) => {
+export const Modal: FC<ModalProps> = ({ title, onClose, busy, children, footer }) => {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
-    const dialog = ref.current!;
+    const dialog = ref.current;
+    if (!dialog) return;
     dialog.showModal();
     dialog.querySelector('input')?.focus();
     return () => dialog.close();
   }, []);
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    if (!busy) onClose();
+  };
   return createPortal(
     <dialog
-      className={cx('dialog')}
+      className={styles.dialog}
       ref={ref}
       aria-labelledby="modal-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) close();
-      }}
+      onCancel={handleCancel}
     >
-      <button
-        type="button"
-        className={cx('close')}
-        aria-label="Закрыть"
-        onClick={close}
+      <IconButton
+        icon="close"
+        className={styles.close}
+        label={TEXTS.close}
+        onClick={onClose}
         disabled={busy}
-      >
-        <Icon name="close" />
-      </button>
-      <h2 id="modal-title">{title}</h2>
+      />
+      <Typography variant="h2" id="modal-title">
+        {title}
+      </Typography>
       {children}
+      {footer}
     </dialog>,
     document.body,
   );
