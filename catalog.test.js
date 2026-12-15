@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openStore } from './store.js'
-import { available, recommend, monthly } from './public/catalog.js'
+import { available, recommend, monthly } from './src/catalog/selection.ts'
 
 const store=openStore(':memory:')
 const {tours}=store.state('test')

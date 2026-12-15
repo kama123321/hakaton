@@ -53,7 +53,7 @@ export function application(filename) {
       const file = path === '/' ? '/index.html' : path
       if (req.method !== 'GET' || !/^\/(?:[\w-]+\/)*[\w-]+\.\w+$/.test(file) || !mime[extname(file)])
         throw new Problem('Страница не найдена.',404)
-      const content = await readFile(new URL('./public'+file,import.meta.url))
+      const content = await readFile(new URL('./dist'+file,import.meta.url))
       res.writeHead(200,{'Content-Type':mime[extname(file)]})
       res.end(content)
     } catch (e) {

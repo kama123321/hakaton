@@ -2,6 +2,22 @@
   "name": "kavkaz-ryadom",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "test": "node --test" }
+  "engines": { "node": "^22.13.0 || >=24" },
+  "scripts": {
+    "start": "npm run build && node server.js",
+    "dev": "node dev.js",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test *.test.js"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
 }

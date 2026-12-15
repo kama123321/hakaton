@@ -2,11 +2,21 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Кавказ рядом",
-    "version": "1.0.0"
+    "version": "1.1.0",
+    "description": "Контракт React-клиента. Перед первым POST вызовите GET /api/state и сохраните cookie kr."
   },
   "servers": [
     {
-      "url": "http://localhost:3030"
+      "url": "/",
+      "description": "Текущий адрес интерфейса или прокси Vite"
+    },
+    {
+      "url": "http://localhost:8080",
+      "description": "Java API"
+    },
+    {
+      "url": "http://localhost:3030",
+      "description": "Локальный сервер Node.js"
     }
   ],
   "paths": {
@@ -35,7 +45,8 @@
                 "description": "kr при первом обращении",
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "kr=4e7395f6-8d12-49bf-90f2-4c62b5510993; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000"
               }
             }
           },
@@ -59,7 +70,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Возвращает каталог с остатками и историю текущего браузера. Клиент перечитывает состояние при смене страницы и после операций с бронированием."
       }
     },
     "/api/book": {
@@ -77,6 +89,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Book"
+              },
+              "example": {
+                "requestId": "f4e9922a-d3f0-459a-8b10-d3223f611031",
+                "tour": "pottery",
+                "day": "2026-12-17",
+                "people": 2,
+                "name": "Алина",
+                "phone": "+7 000 000-00-00"
               }
             }
           }
@@ -88,6 +108,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Booked"
+                },
+                "example": {
+                  "code": "KR-1A2B3C4D5E"
                 }
               }
             }
@@ -123,11 +146,14 @@
             }
           },
           "409": {
-            "description": "Недостаточно мест, конфликт повтора или отмены",
+            "description": "Недостаточно мест или изменены данные заявки с тем же requestId",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Недостаточно мест. Осталось 1."
                 }
               }
             }
@@ -152,7 +178,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Идентичный повтор с тем же requestId в пределах владельца возвращает прежний code. Проверка мест и запись брони выполняются в одной транзакции."
       }
     },
     "/api/cancel": {
@@ -170,6 +197,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Cancel"
+              },
+              "example": {
+                "code": "KR-1A2B3C4D5E"
               }
             }
           }
@@ -181,6 +211,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Cancelled"
+                },
+                "example": {
+                  "ok": true
                 }
               }
             }
@@ -216,11 +249,14 @@
             }
           },
           "409": {
-            "description": "Недостаточно мест, конфликт повтора или отмены",
+            "description": "Бронь недоступна для отмены",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Бронь недоступна для отмены."
                 }
               }
             }
@@ -245,7 +281,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Отменяет активную бронь текущего браузера на сегодня или более позднюю дату. Запись остаётся в истории."
       }
     }
   },
@@ -334,10 +371,13 @@
           },
           "price": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Стоимость за человека в целых рублях",
+            "format": "int64"
           },
           "image": {
-            "type": "string"
+            "type": "string",
+            "description": "Имя изображения в /images/ без расширения .webp"
           },
           "includes": {
             "type": "array",
@@ -353,7 +393,7 @@
           },
           "dates": {
             "type": "object",
-            "description": "Даты YYYY-MM-DD и остатки мест",
+            "description": "Остатки мест по датам YYYY-MM-DD от сегодняшней даты по Москве, включая нулевые значения",
             "additionalProperties": {
               "type": "integer",
               "minimum": 0
@@ -394,14 +434,17 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Сумма в рублях на момент бронирования",
+            "format": "int64"
           },
           "cancelled": {
             "type": "integer",
             "enum": [
               0,
               1
-            ]
+            ],
+            "description": "0 для активной брони, 1 для отменённой"
           }
         }
       },
