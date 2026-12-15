@@ -70,5 +70,5 @@ export function application(filename) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 3030)
   application(new URL('./data/local.sqlite',import.meta.url)).listen(port,'127.0.0.1',
-    () => console.log('Кавказ рядом — http://localhost:'+port))
+    () => console.log('Этно путь — http://localhost:'+port))
 }

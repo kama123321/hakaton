@@ -1,0 +1,42 @@
+.dialog {
+  width: min(450px, 94%);
+  color: var(--ink);
+}
+.dialog::backdrop {
+  background: #1e150e88;
+  backdrop-filter: blur(4px);
+}
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  background: var(--cream);
+  color: var(--accent);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.dialog h2 {
+  font-size: 27px;
+  margin-right: 28px;
+}
+.dialog label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.dialog input {
+  width: 100%;
+  display: block;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin: 6px 0 16px;
+  font-size: 16px;
+}
+.dialog small {
+  display: block;
+  color: var(--muted);
+  margin-top: 12px;
+}

@@ -1,0 +1,44 @@
+.receipt :global(.line):first-child {
+  font-size: 14px;
+  padding: 0 0 26px;
+  border: none;
+  flex-wrap: wrap;
+}
+.receipt h2 {
+  font-size: 28px;
+}
+.status {
+  color: #35613e;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cancelled {
+  color: #9e4d32;
+}
+.receipt :global(.back) {
+  margin-top: 0;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+@media (max-width: 530px) {
+  .receipt :global(.line):first-child,
+  .receipt :global(.text) {
+    font-size: 12px;
+  }
+  .receipt :global(.primary) {
+    padding: 11px 15px;
+  }
+  .receipt :global(.line) b {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .receipt h2 {
+    font-size: 24px;
+  }
+}

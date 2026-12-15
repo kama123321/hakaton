@@ -1,0 +1,268 @@
+:root {
+  --ink: #35241b;
+  --muted: #715f51;
+  --accent: #71391f;
+  --border: #ded1c1;
+  --cream: #fcf4e7;
+  --sand: #f5dfb6;
+  --serif: Sylfaen, 'PT Serif', Georgia, serif;
+  --page: min(86%, 1250px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font:
+    500 16px/1.5 Manrope,
+    Arial,
+    sans-serif;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+a,
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+a {
+  text-decoration: none;
+}
+button,
+select {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid #bb662a;
+  outline-offset: 3px;
+}
+main {
+  min-height: 70vh;
+}
+main:focus {
+  outline: none;
+}
+.wrap {
+  width: var(--page);
+  margin-inline: auto;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font: 400 1em/1.18 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(32px, 3.3vw, 48px);
+}
+h2 {
+  font-size: clamp(29px, 3vw, 44px);
+}
+h3 {
+  font-size: clamp(23px, 1.9vw, 28px);
+}
+p {
+  color: var(--muted);
+  margin: 10px 0 18px;
+}
+.icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.primary,
+.heading,
+.line,
+.back {
+  display: flex;
+  align-items: center;
+}
+.primary {
+  min-height: 53px;
+  padding: 12px 23px;
+  justify-content: center;
+  gap: 10px;
+  background: var(--accent);
+  border-radius: 8px;
+  color: white;
+  font-weight: 650;
+  transition: background 0.16s;
+}
+.primary:hover:not(:disabled) {
+  background: #512812;
+}
+.heading {
+  gap: 16px;
+  padding: 48px 0 26px;
+  flex-wrap: wrap;
+}
+.heading small {
+  color: var(--muted);
+  font-size: 0.64em;
+  vertical-align: 3px;
+}
+.line {
+  justify-content: space-between;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  gap: 10px;
+}
+.line b {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.back,
+.text {
+  display: inline-flex;
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 650;
+  padding: 10px 0;
+  gap: 6px;
+}
+.back:hover,
+.text:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.back {
+  margin: 20px 0;
+}
+.panel,
+dialog {
+  padding: clamp(20px, 2.1vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+}
+.wide {
+  width: 100%;
+  justify-content: center;
+}
+.error {
+  color: #aa2419;
+  font-size: 15px;
+}
+.error:empty {
+  display: none;
+}
+.empty {
+  text-align: center;
+  padding: 80px 12px;
+}
+.empty .primary {
+  display: inline-flex;
+  margin-top: 24px;
+}
+.chips {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.chips button,
+.chips label span {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chips button:hover,
+.chips label:hover span {
+  border-color: var(--accent);
+}
+.chips button[aria-pressed='true'],
+.chips input:checked + span {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.chips label {
+  position: relative;
+}
+.chips input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.chips input:focus-visible + span {
+  outline: 3px solid #bb662a;
+  outline-offset: 3px;
+}
+#results {
+  scroll-margin: 20px;
+}
+@media (max-width: 1100px) {
+  :root {
+    --page: 92%;
+  }
+}
+@media (max-width: 760px) {
+  .heading {
+    padding: 30px 0 18px;
+    gap: 10px;
+  }
+  .heading h1 {
+    font-size: 28px;
+  }
+  .heading h2 {
+    font-size: clamp(23px, 5.9vw, 30px);
+  }
+  .heading small {
+    display: none;
+  }
+  .heading .text {
+    order: 3;
+    padding: 0;
+  }
+  .back {
+    margin: 10px 0;
+  }
+  .chips {
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .chips button,
+  .chips label span {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

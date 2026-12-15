@@ -1,0 +1,25 @@
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 23px;
+}
+.dates button {
+  font-weight: 650;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 3px;
+}
+.dates small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.dates button[aria-pressed='true'],
+.dates button:hover:enabled {
+  background: var(--sand);
+  border-color: var(--accent);
+  color: var(--accent);
+}

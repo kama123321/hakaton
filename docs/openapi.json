@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Кавказ рядом",
+    "title": "Этно путь",
     "version": "1.1.0",
     "description": "Контракт React-клиента. Перед первым POST вызовите GET /api/state и сохраните cookie kr."
   },

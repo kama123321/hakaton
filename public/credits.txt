@@ -1,3 +1,5 @@
+carpets.webp — иллюстрация для обложки «Этно путь».
+
 Фотографии с Wikimedia Commons. Изображения уменьшены и преобразованы в WebP.
 В шапке фото башен показано зеркально. Кадрирование зависит от ширины экрана.
 Для каждого файла действует указанная лицензия оригинала.
@@ -23,6 +25,7 @@ https://commons.wikimedia.org/wiki/File:Эльбрус_летним_утром.j
 hero.webp — Vyacheslav Argenberg · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 https://commons.wikimedia.org/wiki/File:Caucasus,_Ingushetia,_Ингушские_боевые_и_смотровые_башни_на_закате,_горы_Кавказа.jpg
 
+Шрифт PT Serif, SIL Open Font License 1.1 — /fonts/PTSerif.txt
 Шрифт Manrope, SIL Open Font License 1.1 — /fonts/Manrope.txt
 
 Фотографии ремёсел иллюстрируют технику и не изображают конкретных организаторов мастер-классов.

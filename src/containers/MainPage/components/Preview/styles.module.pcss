@@ -1,0 +1,23 @@
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.more:hover {
+  text-decoration: underline;
+}
+@media (max-width: 590px) {
+  .more {
+    margin-left: 0;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .more svg {
+    width: 17px;
+  }
+}

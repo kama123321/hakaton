@@ -1,0 +1,30 @@
+.counter {
+  display: flex;
+  align-items: center;
+}
+.counter button {
+  background: var(--sand);
+  color: var(--accent);
+  font-size: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.counter input {
+  appearance: textfield;
+  border: 0;
+  text-align: center;
+  width: 50px;
+  font-size: 18px;
+  font-weight: 700;
+  background: transparent;
+}
+.counter input::-webkit-inner-spin-button,
+.counter input::-webkit-outer-spin-button {
+  appearance: none;
+}
+@media (max-width: 350px) {
+  .counter input {
+    width: 36px;
+  }
+}
